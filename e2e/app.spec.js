@@ -30,7 +30,7 @@ for (const [width, height] of dimensions)
       ).toBeVisible();
       await expect(page.locator("body")).toHaveAttribute(
         "data-version",
-        "1.0.0",
+        "1.1.0",
       );
       for (const name of ["Análise de processos", "Visão geral"]) {
         await click(page, name);
@@ -48,6 +48,7 @@ const click = (page, name) =>
   page.getByRole("button", { name, exact: true }).first().click();
 test("análise e filtros", async ({ page }) => {
   await expect(page.locator("#valid")).toHaveText("46");
+  await page.locator("#filters summary").click();
   await page.locator("#f0").selectOption({ label: "E-01" });
   await expect(page.locator("#valid")).toHaveText("12");
   await page.locator("#f4").selectOption({ label: "Alumínio" });
@@ -57,6 +58,7 @@ test("análise e filtros", async ({ page }) => {
   await page.locator("#limit").fill("0,01");
   await click(page, "Aplicar");
   await expect(page.locator("#above")).toContainText("46");
+  await click(page, "Especialista");
   await expect(page.locator("tbody tr")).toHaveCount(48);
   await expect(page.locator("#hist")).toBeVisible();
   await click(page, "Sobre");
@@ -64,12 +66,21 @@ test("análise e filtros", async ({ page }) => {
 });
 test("investigação, confirmação, persistência e exclusão", async ({ page }) => {
   await click(page, "Melhoria contínua");
+  await page.setViewportSize({ width: 320, height: 700 });
   await click(page, "Nova ocorrência");
+  await expect(page.locator('[name="why1"]')).toBeHidden();
   await page.locator('#issue [name="problem"]').fill("Variação");
-  await page.locator('[name="why1"]').fill("Hipótese inicial");
-  await page.locator('[name="who"]').fill("Equipe A");
   await page.locator('[name="link"]').selectOption({ index: 1 });
+  await click(page, "Continuar");
+  await page.locator('[name="why1"]').fill("Hipótese inicial");
+  await click(page, "Adicionar porquê");
+  await expect(page.locator('[name="why2"]')).toBeVisible();
+  await click(page, "Continuar");
+  await page.locator('[name="who"]').fill("Equipe A");
+  await click(page, "Continuar");
+  await expect(page.locator("#review")).toContainText("Equipe A");
   await click(page, "Salvar ocorrência");
+  await expect(page.locator("dialog #review")).toHaveCount(0);
   await expect(page.getByText("Variação")).toBeVisible();
   await page.reload();
   await click(page, "Melhoria contínua");
@@ -77,6 +88,12 @@ test("investigação, confirmação, persistência e exclusão", async ({ page }
   await expect(page.locator('[name="why1"]')).toHaveValue("Hipótese inicial");
   await expect(page.locator('[name="link"]')).not.toHaveValue("");
   await page.locator('[name="problem"]').fill("Oscilação");
+  await click(page, "Continuar");
+  await click(page, "Continuar");
+  await expect(page.locator('[name="who"]')).toHaveValue("Equipe A");
+  await page.locator('[name="who"]').fill("Equipe B");
+  await click(page, "Continuar");
+  await expect(page.locator("#review")).toContainText("Equipe B");
   page.once("dialog", (d) => d.dismiss());
   await click(page, "Salvar ocorrência");
   await expect(page.locator("#issue")).toBeVisible();
@@ -100,6 +117,7 @@ const sample = "grupo;seq;valor;u\nA;1;0,1;mm\nA;2;;mm\nA;1;0,3;mm\nB;3;0,4;cm";
 test("central local, segunda base, duplicidade, exportação e restauração", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
   const traffic = [];
   page.on("request", (r) => {
     if (!r.url().startsWith("blob:")) traffic.push(r.url());
@@ -210,8 +228,143 @@ test("rótulo compacto, redimensionamento e séries distinguíveis", async ({
   ).toHaveAttribute("stroke-dasharray", "9 4");
 });
 test("primeira interação com o painel em tela cheia", async ({ page }) => {
-  await expect(page.locator("body")).toHaveAttribute("data-version", "1.0.0");
+  await expect(page.locator("body")).toHaveAttribute("data-version", "1.1.0");
   await click(page, "Análise de processos");
   await expect(page.locator("h1")).toHaveText("Análise de processos");
   await expect(page.locator("#limit")).toBeEditable();
+});
+for (const width of [320, 360, 390, 412])
+  test("celular " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator("nav")).toHaveCSS("position", "fixed");
+    await expect(page.locator("#f0")).toBeHidden();
+    await page.locator("#filters summary").click();
+    await page.locator("#f0").selectOption("E-01");
+    await expect(page.locator("#valid")).toHaveText("12");
+    await expect(page.locator("#f0")).toBeVisible();
+    for (const n of [
+      "Visão geral",
+      "Análise de processos",
+      "Central de dados",
+      "Melhoria contínua",
+      "Sobre",
+    ]) {
+      await click(page, n);
+      await fit(page);
+      expect(
+        await page
+          .locator("nav button")
+          .evaluateAll((items) =>
+            items.every(
+              (b) => b.clientHeight >= 44 && b.scrollWidth <= b.clientWidth,
+            ),
+          ),
+      ).toBeTruthy();
+    }
+  });
+test("modos, origem e gráficos compatíveis", async ({ page }) => {
+  await expect(page.locator(".dataset")).toContainText(
+    "Demonstração sintética",
+  );
+  await click(page, "Entenda os dados");
+  await expect(page.locator("dialog")).toContainText("Usinagem");
+  await click(page, "Fechar");
+  await expect(page.getByRole("button", { name: "Executivo" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator("#filters summary").click();
+  await page.locator("#f0").selectOption("E-01");
+  const before = await page.locator(".kpis strong").allTextContents();
+  await click(page, "Especialista");
+  expect(await page.locator(".kpis strong").allTextContents()).toEqual(before);
+  await expect(page.locator("#f0")).toHaveValue("E-01");
+  await click(page, "Análise de processos");
+  await expect(page.locator("tbody tr")).toHaveCount(12);
+  await expect(page.locator("#f0")).toBeVisible();
+  await expect(page.locator('#view option[value="scatter"]')).toBeDisabled();
+  await click(page, "Limpar filtros");
+  for (const v of ["bar", "pareto", "scatter", "ring", "hist", "line"]) {
+    await page.locator("#view").selectOption(v);
+    await expect(page.locator("#visual")).toBeVisible();
+    if (v === "pareto")
+      await expect(page.locator("#visual")).toContainText("100%");
+    if (v === "scatter")
+      await expect(page.locator("#visual circle")).toHaveCount(46);
+  }
+  await click(page, "Executivo");
+  await expect(page.locator("#view")).toHaveValue("line");
+});
+test("exemplo isolado e backup anterior", async ({ page }) => {
+  await click(page, "Melhoria contínua");
+  await click(page, "Ver exemplo fictício");
+  await expect(page.locator("dialog")).toContainText("Fictício");
+  await expect(page.locator("dialog")).toContainText("5W2H");
+  await click(page, "Fechar");
+  await expect(page.getByText("Nenhuma ocorrência registrada.")).toBeVisible();
+  const old = {
+    schema: 1,
+    base: {
+      demo: false,
+      name: "anterior.csv",
+      rows: [["A", "1", "0.15", "mm", "", "", ""]],
+    },
+    issues: [
+      {
+        problem: "Antiga",
+        link: "A",
+        status: "Aberta",
+        why1: "Leitura",
+        why2: "",
+        why3: "",
+        why4: "",
+        why5: "",
+        hypothesis: "",
+        proof: "",
+        what: "Rever",
+        reason: "",
+        where: "",
+        who: "Supervisor",
+        when: "",
+        how: "",
+        cost: "",
+      },
+    ],
+  };
+  await click(page, "Central de dados");
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#json").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(old)),
+  });
+  await expect(page.locator(".dataset")).toContainText("anterior.csv");
+  await click(page, "Melhoria contínua");
+  await expect(page.getByText("Antiga")).toBeVisible();
+  await expect(page.locator("article")).toHaveCount(1);
+  await click(page, "Editar");
+  await expect(page.locator("[name=who]")).toHaveValue("Supervisor");
+});
+test("resumo local, evidências e invalidação", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const traffic = [];
+  page.on("request", (r) => traffic.push(r.url()));
+  page.on("websocket", (r) => traffic.push(r.url()));
+  await click(page, "Gerar resumo inteligente");
+  await expect(page.locator("#insights")).toContainText("46 de 48");
+  await page.locator("#insights summary").click();
+  await expect(page.locator("#evidence")).toContainText("E-01");
+  await click(page, "Copiar resumo");
+  await expect(page.locator("#copyText")).toHaveValue(/46 de 48/);
+  await page.locator("#filters summary").click();
+  await page.locator("#f0").selectOption("E-01");
+  await expect(page.locator("#insights")).toHaveCount(0);
+  await click(page, "Gerar resumo inteligente");
+  await expect(page.locator("#insights")).toContainText("12 de 12");
+  await click(page, "Análise de processos");
+  await click(page, "Gerar resumo inteligente");
+  await page.locator("#limit").fill("0,25");
+  await click(page, "Aplicar");
+  await expect(page.locator("#insights")).toHaveCount(0);
+  expect(traffic).toEqual([]);
 });

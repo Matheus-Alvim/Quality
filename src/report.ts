@@ -1,3 +1,4 @@
+import { analytics, byGroup } from "./charts.js";
 import { type Row, type Filters, stats, bins, filter } from "./math.js";
 import { btn, icon, esc, num, option, unique } from "./ui.js";
 const palette = [
@@ -19,7 +20,10 @@ const labels = [
   "Avanço (mm/volta)",
 ];
 export function selectors(rows: Row[], f: Filters) {
-  return `<section class="filters card">${[0, 4, 5, 6]
+  const active = Object.values(f).filter(Boolean).length;
+  return `<details id="filters" ><summary>${icon("filter")} Filtros ${active ? "· " + active + " ativos" : ""}</summary><section class="filters card">${[
+    0, 4, 5, 6,
+  ]
     .map(
       (k) =>
         `<label>${labels[k]}<select id="f${k}" data-filter="${k}"><option value="">${"Todos"}</option>${unique(
@@ -28,7 +32,9 @@ export function selectors(rows: Row[], f: Filters) {
           .map((v) => option(v, f[k], k > 4 ? v.replace(".", ",") : v))
           .join("")}</select></label>`,
     )
-    .join("")}${btn("reset", "Limpar filtros", "cycle", "text")}</section>`;
+    .join(
+      "",
+    )}${btn("reset", "Limpar filtros", "cycle", "text")}</section></details>`;
 }
 const empty = '<p class="empty">Sem medições válidas</p>';
 function chart(rows: Row[], limit?: number) {
@@ -85,7 +91,7 @@ function quality(rows: Row[], n: number) {
 ${["Válidos", "Ausentes", "Inválidos ou duplicados"].map((l, i) => `<div class="between line"><span><i style="background:${["#2664ed", "#f4a12d", "#ccd6e6"][i]}"></i>${l}</span><strong>${[n, missing, rows.length - n - missing][i]}</strong></div>`).join("")}</section>`;
 }
 export function table(rows: Row[], limit?: number) {
-  return `<div class="scroll" tabindex="0" role="region" aria-label="Tabela de medições"><table><thead><tr>${[...labels, "Validação"].map((v) => `<th>${v}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.cells.map((v) => `<td>${esc(v) || "—"}</td>`).join("")}<td>${r.value !== null && limit !== undefined && r.value > limit ? "Acima do limite" : r.status}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<p>Deslize a tabela para consultar todas as colunas.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela de medições"><table><thead><tr>${[...labels, "Validação"].map((v) => `<th>${v}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.cells.map((v) => `<td>${esc(v) || "—"}</td>`).join("")}<td>${r.value !== null && limit !== undefined && r.value > limit ? "Acima do limite" : r.status}</td></tr>`).join("")}</tbody></table></div>`;
 }
 export const help = `<h3>Como ler os indicadores</h3><p>Experimentos são grupos distintos com ao menos uma medição válida. Medições válidas são leituras de desgaste de flanco em milímetros com chave, unidade e condições aceitas. Ausentes são leituras em branco em linhas elegíveis. Os demais descartes incluem duplicidades. A taxa de validade divide linhas válidas pelo total filtrado, sem avaliar a precisão do instrumento.</p><p>A média soma as leituras válidas e divide pela quantidade. Grupos maiores pesam mais. A mediana é o centro dos valores ordenados ou a média do par central. Mínimo e máximo são os extremos observados, sem indicar tolerância.</p><p>Rodada indica ordem, não duração. Interrupções indicam lacunas. Compare grupos com condições semelhantes pelos filtros. Diferenças não demonstram causalidade ou falha. O histograma conta leituras por faixa, inclui o início e só inclui o fim na última faixa.</p>`;
 export function report(
@@ -93,10 +99,12 @@ export function report(
   f: Filters,
   analysis: boolean,
   limit?: number,
+  specialist = false,
+  view = "line",
 ) {
   const rows = filter(all, f),
     s = stats(rows, limit);
-  const plot = `<section class="card"><div class="between"><h2>Evolução do desgaste</h2>${btn("help", "", "info", "hint").replace("<button", '<button aria-label="Entender indicadores"')}</div><p>Desgaste de flanco (VB) em mm por rodada</p>${chart(rows, analysis ? limit : undefined)}</section>`;
+  const plot = `<section class="card"><div class="between"><h2>Evolução do desgaste</h2>${btn("help", "", "info", "hint").replace("<button", '<button aria-label="Entender indicadores"')}</div><p>Desgaste de flanco (VB) em mm por rodada</p>${chart(rows, limit)}<details><summary>Valores por rodada</summary>${[...byGroup(rows)].map(([g, a]) => `<p>${esc(g)} · ${a.map((r) => esc(r.cells[1]) + " → " + num(r.value) + " mm").join(" · ")}</p>`).join("")}</details></section>`;
   const kpis = analysis
     ? ["Média", "Mediana", "Mínimo", "Máximo"]
     : [
@@ -106,26 +114,33 @@ export function report(
         "Registros excluídos",
       ];
   const cards = `<div class="kpis">${kpis.map((l, i) => `<button data-act="help" class="card kpi" style="--tone:${colors[i]}"><span class="tile">${icon(["layers", "pulse", "ruler", "warn"][i])}</span>${l}<strong id="${i === 1 && !analysis ? "valid" : "k" + i}">${num((analysis ? [s.mean, s.median, s.min, s.max] : [s.groups, s.n, s.mean, rows.length - s.n])[i])}${(analysis || i === 2) && s.n ? "<small> mm</small>" : ""}</strong></button>`).join("")}</div>`;
-  const base = selectors(all, f) + cards;
+  const summary = `<section class="brief"><h2>Desgaste da ferramenta</h2><p>${s.n ? `${s.n} de ${rows.length} leituras válidas. ${s.over === null ? "Sem limite definido." : s.over + " acima de " + num(limit!) + " mm."} ${rows.length > s.n ? "Confira os registros excluídos." : "Compare as rodadas do mesmo experimento."} Desgaste não mede defeitos.` : "Sem medições válidas. Revise os filtros e a unidade."}</p></section>`;
+  const base =
+    selectors(all, f) +
+    (specialist
+      ? '<details class="card"><summary>Fórmulas e critérios</summary>' +
+        help +
+        "<p>Validade = válidos ÷ registros × 100. Acima do limite = VB maior que o valor pessoal. A primeira chave experimento e rodada prevalece. Leituras ausentes, duplicadas, inválidas ou fora de mm não entram no cálculo.</p></details>"
+      : summary) +
+    cards;
   if (!analysis)
     return (
       base +
-      `<div class="panels">${plot}${quality(rows, s.n)}</div>${btn("analyze", "Explorar análise de processos →", "", "text")}`
+      `<div class="panels dashboard">${plot}${quality(rows, s.n)}</div>${btn("analyze", "Explorar análise de processos →", "", "text")}`
     );
   const b = bins(rows.flatMap((r) => (r.value === null ? [] : [r.value])));
   const peak = Math.max(...b.map((v) => v.n));
-  const groups = new Map<string, Row[]>();
-  for (const r of rows)
-    if (r.value !== null) {
-      const g = r.cells[0];
-      if (!groups.has(g)) groups.set(g, []);
-      groups.get(g)!.push(r);
-    }
+  const hist = `<section class="card" id="hist"><h2>Histograma</h2><p>Quantidade por faixa de desgaste (mm)</p>${b.map((v) => `<div class="bar">${num(v.start)} a ${num(v.end)} <b>${v.n}</b><div style="width:${(v.n / peak) * 100}%"></div></div>`).join("") || empty}</section>`;
+  const groups = byGroup(rows);
   return (
     base +
     `<section class="card"><form id="boundary" class="inline"><label>Limite pessoal (mm)<input id="limit" inputmode="decimal" placeholder="Sem limite" value="${limit ?? ""}"></label><button class="primary">Aplicar</button>${btn("clear", "Remover")}<strong id="above">${s.over === null ? "Sem avaliação" : s.over + " de " + s.n + " acima (" + num(s.percent) + "%)"}</strong></form><p>Somente leituras estritamente maiores. A linha tracejada é uma referência sua, sem caráter oficial ou contagem de defeitos.</p></section>
-<div class="panels">${plot}<section class="card" id="hist"><h2>Histograma</h2><p>Quantidade por faixa de desgaste (mm)</p>${b.map((v) => `<div class="bar">${num(v.start)} a ${num(v.end)} <b>${v.n}</b><div style="width:${(v.n / peak) * 100}%"></div></div>`).join("") || empty}</section></div>
+` +
+    analytics(rows, view, plot, hist, quality(rows, s.n)) +
+    (specialist
+      ? `${view !== "hist" ? hist : ""}
 <section class="card"><h2>Comparação por experimento</h2><p>Filtre condições equivalentes antes de comparar as médias.</p>${[...groups].map(([g, a]) => `<div class="between line"><strong>${esc(g)}</strong>${a.length} válidas · média ${num(stats(a).mean)} mm</div>`).join("") || empty}</section>
 <section class="card"><h2>Registros filtrados (${rows.length})</h2>${table(rows, limit)}</section>`
+      : "")
   );
 }

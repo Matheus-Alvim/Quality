@@ -1,6 +1,6 @@
 {
   "name": "quality",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "",
   "scripts": {
     "test": "npm run build && python3 -m unittest discover tools && node --test --test-isolation=none tests/*.mjs && playwright test",

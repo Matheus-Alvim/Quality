@@ -8,6 +8,7 @@ Site estático com módulos ES e TypeScript estrito. O navegador já oferece for
 |---|---|
 | app.ts e ui.ts | Navegação, eventos, mensagens, escape de texto e diálogos |
 | report.ts | Painéis, filtros, SVG, histograma e tabela |
+| charts.ts e insights.ts | Compatibilidade de visualizações, origem e interpretação determinística |
 | math.ts | Classificação de linhas e cálculos puros |
 | issues.ts | Formulário, referências e listagem de ocorrências |
 | store.ts | Transação única do estado em IndexedDB, banco quality-intelligence, versão 1 |
@@ -38,7 +39,7 @@ npx playwright test -g 'abertura|acessibilidade|portátil|rótulo'
 
 O workflow Quality First é acionado em pushes, pull requests ou manualmente. O job checks instala pelo lockfile, roda npm run release e só então envia o pacote Pages. No início da compilação, dist e release são recriados do zero. O encadeamento com && impede a execução de stage.mjs em caso de falha. O job publish depende de checks e só é elegível na main fora de pull requests. Só ele recebe pages:write e id-token:write. O CI detecta falhas, não faz autocorreção.
 
-Para reproduzir o bloqueio em cópia descartável, mude a versão em src/version.ts para erro e rode npm run release. Verifique saída diferente de zero, falha da expectativa 1.0.0 e ausência de release/. Restaure a versão e repita. Esse ensaio local foi feito antes dos módulos de negócio.
+Para reproduzir o bloqueio em cópia descartável, mude a versão em src/version.ts para erro e rode npm run release. Verifique saída diferente de zero, falha da expectativa 1.1.0 e ausência de release/. Restaure a versão e repita. Esse ensaio local foi feito antes dos módulos de negócio.
 
 O responsável com permissão de administração do Pages deve selecionar GitHub Actions como fonte em Settings → Pages quando ainda não estiver ativo. Execute Quality First na main e consulte a URL devolvida pelo deploy. Verifique resposta HTTP, versão em Sobre, abertura dos quatro módulos, contagens da demonstração e ausência de arquivos privados. Não deduza a URL de um deploy sem confirmação. Para atualizar versões portáteis, distribua o HTML apenas depois de aprovar a suíte do commit e confira o SHA-256 do download.
 
@@ -54,4 +55,4 @@ Backlog para avaliação futura, sem compromisso de entrega · testes com dispos
 
 Na [execução 49831785784](https://github.com/Matheus-Alvim/Quality/actions/runs/49831785784), WebKit atingiu o prazo de interação na primeira navegação em 1440×900. O envio do artefato e o job de publicação foram ignorados por dependência. Para evitar disputar recursos durante a abertura simultânea de três motores, o CI executa os casos em série. Cada tamanho de janela é definido antes de carregar a página e conferido no teste. O limite por ação continua em 4,5 segundos e não há tentativas automáticas extras.
 
-A distribuição portátil da V1 usa uma tag explícita v1.0.0. O job portable só executa em push dessa tag após checks. Apenas esse job recebe contents:write para anexar ao GitHub Releases o HTML já testado no mesmo workflow. Ele não executa código do repositório. Para outra versão, atualize a tag permitida, o comando de publicação, versão, testes e documentação juntos.
+A distribuição portátil da V1.1 usa uma tag explícita v1.1.0. O job portable só executa em push dessa tag após checks. Apenas esse job recebe contents:write para anexar ao GitHub Releases o HTML já testado no mesmo workflow. Ele não executa código do repositório. Para outra versão, atualize a tag permitida, o comando de publicação, versão, testes e documentação juntos.
