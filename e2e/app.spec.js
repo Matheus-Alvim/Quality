@@ -57,6 +57,7 @@ test("análise e filtros", async ({ page }) => {
   await page.locator("#limit").fill("0,01");
   await click(page, "Aplicar");
   await expect(page.locator("#above")).toContainText("46");
+  await click(page,"Especialista")
   await expect(page.locator("tbody tr")).toHaveCount(48);
   await expect(page.locator("#hist")).toBeVisible();
   await click(page, "Sobre");
@@ -228,4 +229,28 @@ await click(page,n)
 await fit(page)
 expect(await page.locator('nav button').evaluateAll(items=>items.every(b=>b.clientHeight>=44&&b.scrollWidth<=b.clientWidth))).toBeTruthy()
 }
+})
+test("modos, origem e gráficos compatíveis",async({page})=>{
+await expect(page.locator('.dataset')).toContainText('Demonstração sintética')
+await click(page,'Entenda os dados')
+await expect(page.locator('dialog')).toContainText('Usinagem')
+await click(page,'Fechar')
+await expect(page.getByRole('button',{name:'Executivo'})).toHaveAttribute('aria-pressed','true')
+await page.locator('#f0').selectOption('E-01')
+const before=await page.locator('.kpis strong').allTextContents()
+await click(page,'Especialista')
+expect(await page.locator('.kpis strong').allTextContents()).toEqual(before)
+await expect(page.locator('#f0')).toHaveValue('E-01')
+await click(page,'Análise de processos')
+await expect(page.locator('tbody tr')).toHaveCount(12)
+await expect(page.locator('#view option[value="scatter"]')).toBeDisabled()
+await click(page,'Limpar filtros')
+for(const v of ['bar','pareto','scatter','ring','hist','line']){
+await page.locator('#view').selectOption(v)
+await expect(page.locator('#visual')).toBeVisible()
+if(v==='pareto')await expect(page.locator('#visual')).toContainText('100%')
+if(v==='scatter')await expect(page.locator('#visual circle')).toHaveCount(46)
+}
+await click(page,'Executivo')
+await expect(page.locator('#view')).toHaveValue('line')
 })

@@ -1,3 +1,5 @@
+import {origin,context} from './charts.js'
+let specialist=false, view='line'
 import { center, handle, load, invalidate } from "./center.js";
 import { version } from "./version.js";
 import { access, initial, type State } from "./store.js";
@@ -42,8 +44,12 @@ function render() {
 <nav aria-label="Principal">${names.map((n, i) => btn("page" + i, '<span class="wide">'+n+'</span><span class="short">'+["Início","Análise","Ações","Dados","Sobre"][i]+'</span>',  ["grid", "chart", "cycle", "db", "info"][i], page === i ? "active" : "").replace("<button", page === i ? '<button aria-current="page"' : "<button").replace('<button','<button aria-label="'+n+'"')).join("")}</nav>
 <div class="foot">${icon("shield")} Processamento local<br>Versão ${version}</div></aside>
 <div class="workspace"><header><span class="crumb">Painel de qualidade　 /　 <b>${names[page]}</b></span>${btn("guide", "Guia rápido", "play")}</header>
-<main>${temporary ? "<strong>Sessão temporária · alterações não serão gravadas</strong>" : ""}<div class="between heading"><h1 tabindex="-1">${names[page]}</h1>${btn("data", esc(base.name) + ' <span class="badge">' + (base.demo ? "Dados sintéticos" : "CSV local") + "</span>", "db", "dataset")}</div>
-${page < 2 ? report(validate(base.rows), f, page === 1, limit) : page === 4 ? about : page === 2 ? issues(state.issues) : center(temporary)}</main></div>`;
+<main>${temporary ? "<strong>Sessão temporária · alterações não serão gravadas</strong>" : ""}<div class="between heading"><h1 tabindex="-1">${names[page]}</h1>${btn("data", esc(base.name) + ' <span class="badge">' + (base.demo ? "Demonstração sintética" : "Base importada") + "</span>", "db", "dataset")}</div>
+${page<2?`<div class="between tools"><div class="switch">${['Executivo','Especialista'].map((n,i)=>`<button data-act="mode${i}" aria-pressed="${specialist===!!i}">${n}</button>`).join('')}</div>${btn('context','Entenda os dados','info','text')}</div>`:''}
+${page < 2 ? report(validate(base.rows), f, page === 1, limit,specialist,view) : page === 4 ? about : page === 2 ? issues(state.issues) : center(temporary)}</main></div>`;
+const badge=el('.dataset .badge')
+void origin(base).then(v=>badge.textContent=v)
+
 }
 function replace(next: State, erase = false) {
   f = {};
@@ -72,6 +78,15 @@ function go(i: number) {
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("button")?.dataset.act;
   if (!a) return;
+  if(a==='context')modal("Entenda os dados",'<p>'+esc(el('.dataset').textContent)+'</p>'+context)
+  if(a.startsWith('mode')){
+    const open=el<HTMLDetailsElement>('#filters').open
+    const draft=el<HTMLInputElement>('#limit')?.value
+    specialist=a==='mode1';render()
+    el<HTMLDetailsElement>('#filters').open=open
+    if(draft!==undefined)el<HTMLInputElement>('#limit').value=draft
+    el('[data-act="'+a+'"]').focus({preventScroll:true})
+  }
   if (a === "session") void session();
   if (page === 3) handle(a, state, replace);
   if (a === "new" || a.startsWith("edit"))
@@ -109,7 +124,8 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => {
   const target = e.target as HTMLSelectElement;
-  if (target.id === "csv" || target.id === "json")
+  if(target.id==='view'){view=target.value;render();el('#view').focus()}
+  if (target.id === "csv"  || target.id === "json")
     void load(e.target as HTMLInputElement, replace);
   if (target.id.startsWith("map")) invalidate();
   if (target.dataset.filter) {
@@ -161,11 +177,10 @@ for (const breakpoint of [600, 1120]) {
           validate(state.base.rows),
           f,
           page === 1,
-          limit,
+          limit,specialist,view,
         );
-        panel.replaceWith(
-          container.querySelector(".plot")!.closest("section")!,
-        );
+        const replacement=container.querySelector(".plot")
+        if(replacement)panel.replaceWith(replacement.closest("section")!)
       }
     },
   );

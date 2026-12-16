@@ -1,0 +1,19 @@
+# Quality Intelligence 1.1.0
+
+## Leitura executiva
+
+Comece em Visão geral. O exemplo inicial simula fresamento. Abra Entenda os dados para conhecer a variável VB e a origem ativa. O nome de um arquivo não prova sua origem. O navegador compara SHA-256 sobre JSON.stringify das sete colunas mapeadas em ordem, em UTF-8, com a impressão digital obtida localmente pelo conversor descrito em DATA_SOURCES.md. Sem correspondência exata ou sem Web Crypto, a origem fica como base importada. Não há redistribuição das linhas da pesquisa.
+
+No celular, acesse os módulos pela barra inferior. Abra Filtros para escolher experimento ou condições. Em Análise, defina um limite próprio. A alternância para Especialista revela fórmulas e linhas de origem sem alterar parâmetros ou a base. Consulte MODELO.md para as fórmulas.
+
+## Gráficos
+
+- Linhas ordenam rodadas e não interpolam lacunas. A consulta textual informa as leituras. O gráfico principal destaca até seis grupos.
+- Barras comparam médias de dois ou mais experimentos. Tamanhos amostrais podem diferir.
+- Rosca separa válidos, ausentes e demais exclusões. Histograma mostra a distribuição das leituras válidas.
+- Pareto ordena de 2 a 40 materiais por frequência de leituras válidas com material informado. A curva soma frequências e divide pelo total classificado. Esse é um perfil da amostragem, sem inferência de defeitos.
+- Dispersão relaciona profundidade e VB, em mm. Exige ao menos duas profundidades distintas e exclui pares incompletos. Pontos sobrepostos são detalhados no texto.
+
+## Auditoria inicial
+
+Referência preservada em v1.0.0 (66e09de). A suíte de partida passou com 1 teste Python, 13 no Node e 36 no Playwright. A publicação anterior no Pages falhou por falta de ativação. A branch padrão encontrada foi fundacao. O workflow publica o site pela main após aprovação.

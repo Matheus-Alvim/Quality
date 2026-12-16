@@ -12,6 +12,7 @@ test("artefato público restrito ao aplicativo", () => {
   assert.deepEqual(readdirSync("dist").sort(), [
     "app.js",
     "center.js",
+    "charts.js",
     "csv.js",
     "demo.js",
     "index.html",
