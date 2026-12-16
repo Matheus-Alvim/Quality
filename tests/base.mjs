@@ -31,3 +31,15 @@ test("artefato público restrito ao aplicativo", () => {
     );
   }
 });
+test("distribuição portátil só recebe pacote após aprovação e por tag", () => {
+  const yaml = readFileSync(".github/workflows/quality.yml", "utf8");
+  assert.match(
+    yaml,
+    /portable:\s+needs: checks\s+if: github.ref == 'refs\/tags\/v1.0.0' && github.event_name == 'push'/,
+  );
+  assert.match(yaml, /publish:\s+needs: checks/);
+  assert.ok(
+    yaml.indexOf("run: npm run release") <
+      yaml.indexOf("path: portable/Quality-Intelligence.html"),
+  );
+});

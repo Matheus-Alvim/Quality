@@ -18,6 +18,28 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: release
+      - uses: actions/upload-artifact@v6
+        if: github.ref == 'refs/tags/v1.0.0' && github.event_name == 'push'
+        with:
+          name: portable
+          path: portable/Quality-Intelligence.html
+          if-no-files-found: error
+  portable:
+    needs: checks
+    if: github.ref == 'refs/tags/v1.0.0' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: portable
+      - name: Publicar HTML verificado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum Quality-Intelligence.html
+          gh release create v1.0.0 Quality-Intelligence.html --repo "$GITHUB_REPOSITORY" --verify-tag --title "Quality Intelligence 1.0.0" --notes "Baixe Quality-Intelligence.html e abra no navegador. Demonstração com dados sintéticos e processamento local. Consulte o README antes de importar dados."
   publish:
     needs: checks
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

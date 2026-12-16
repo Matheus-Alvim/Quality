@@ -53,3 +53,5 @@ Backlog para avaliação futura, sem compromisso de entrega · testes com dispos
 ### Evidência de bloqueio no GitHub Actions
 
 Na [execução 49831785784](https://github.com/Matheus-Alvim/Quality/actions/runs/49831785784), WebKit atingiu o prazo de interação na primeira navegação em 1440×900. O envio do artefato e o job de publicação foram ignorados por dependência. Para evitar disputar recursos durante a abertura simultânea de três motores, o CI executa os casos em série. Cada tamanho de janela é definido antes de carregar a página e conferido no teste. O limite por ação continua em 4,5 segundos e não há tentativas automáticas extras.
+
+A distribuição portátil da V1 usa uma tag explícita v1.0.0. O job portable só executa em push dessa tag após checks. Apenas esse job recebe contents:write para anexar ao GitHub Releases o HTML já testado no mesmo workflow. Ele não executa código do repositório. Para outra versão, atualize a tag permitida, o comando de publicação, versão, testes e documentação juntos.
