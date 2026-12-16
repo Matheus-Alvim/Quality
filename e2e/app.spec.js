@@ -30,7 +30,7 @@ for (const [width, height] of dimensions)
       ).toBeVisible();
       await expect(page.locator("body")).toHaveAttribute(
         "data-version",
-        "1.0.0",
+        "1.1.0",
       );
       for (const name of ["Análise de processos", "Visão geral"]) {
         await click(page, name);
@@ -210,8 +210,22 @@ test("rótulo compacto, redimensionamento e séries distinguíveis", async ({
   ).toHaveAttribute("stroke-dasharray", "9 4");
 });
 test("primeira interação com o painel em tela cheia", async ({ page }) => {
-  await expect(page.locator("body")).toHaveAttribute("data-version", "1.0.0");
+  await expect(page.locator("body")).toHaveAttribute("data-version", "1.1.0");
   await click(page, "Análise de processos");
   await expect(page.locator("h1")).toHaveText("Análise de processos");
   await expect(page.locator("#limit")).toBeEditable();
 });
+for(const width of [320,360,390,412])test('celular '+width,async({page})=>{
+await page.setViewportSize({width,height:800})
+await expect(page.locator('nav')).toHaveCSS('position','fixed')
+await expect(page.locator('#f0')).toBeHidden()
+await page.locator('#filters summary').click()
+await page.locator('#f0').selectOption('E-01')
+await expect(page.locator('#valid')).toHaveText('12')
+await expect(page.locator('#f0')).toBeVisible()
+for(const n of ['Visão geral','Análise de processos','Central de dados','Melhoria contínua','Sobre']){
+await click(page,n)
+await fit(page)
+expect(await page.locator('nav button').evaluateAll(items=>items.every(b=>b.clientHeight>=44&&b.scrollWidth<=b.clientWidth))).toBeTruthy()
+}
+})

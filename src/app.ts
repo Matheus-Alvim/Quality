@@ -39,7 +39,7 @@ function render() {
   const { base } = state;
   el("#root").innerHTML =
     `<aside><div class="brand"><span class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="white" d="M2 20l4-9h5l-4 9zm7 0L16 5h5l-7 15zm7 0 4-9h5l-4 9z"/></svg></span><strong>Quality Intelligence</strong></div>
-<nav aria-label="Principal">${names.map((n, i) => btn("page" + i, n, ["grid", "chart", "cycle", "db", "info"][i], page === i ? "active" : "").replace("<button", page === i ? '<button aria-current="page"' : "<button")).join("")}</nav>
+<nav aria-label="Principal">${names.map((n, i) => btn("page" + i, '<span class="wide">'+n+'</span><span class="short">'+["Início","Análise","Ações","Dados","Sobre"][i]+'</span>',  ["grid", "chart", "cycle", "db", "info"][i], page === i ? "active" : "").replace("<button", page === i ? '<button aria-current="page"' : "<button").replace('<button','<button aria-label="'+n+'"')).join("")}</nav>
 <div class="foot">${icon("shield")} Processamento local<br>Versão ${version}</div></aside>
 <div class="workspace"><header><span class="crumb">Painel de qualidade　 /　 <b>${names[page]}</b></span>${btn("guide", "Guia rápido", "play")}</header>
 <main>${temporary ? "<strong>Sessão temporária · alterações não serão gravadas</strong>" : ""}<div class="between heading"><h1 tabindex="-1">${names[page]}</h1>${btn("data", esc(base.name) + ' <span class="badge">' + (base.demo ? "Dados sintéticos" : "CSV local") + "</span>", "db", "dataset")}</div>
@@ -115,6 +115,7 @@ document.addEventListener("change", (e) => {
   if (target.dataset.filter) {
     f[+target.dataset.filter] = target.value;
     render();
+    el<HTMLDetailsElement>("#filters").open=true
     el("#" + target.id).focus();
   }
 });
@@ -169,3 +170,4 @@ for (const breakpoint of [600, 1120]) {
     },
   );
 }
+matchMedia('(max-width:680px)').addEventListener('change',e=>{const d=el<HTMLDetailsElement>('#filters');if(d)d.open=!e.matches})

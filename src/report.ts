@@ -19,7 +19,8 @@ const labels = [
   "Avanço (mm/volta)",
 ];
 export function selectors(rows: Row[], f: Filters) {
-  return `<section class="filters card">${[0, 4, 5, 6]
+  const active=Object.values(f).filter(Boolean).length
+  return `<details id="filters" ${innerWidth>680?'open':''}><summary>${icon('filter')} Filtros ${active?'· '+active+' ativos':''}</summary><section class="filters card">${[0, 4, 5, 6]
     .map(
       (k) =>
         `<label>${labels[k]}<select id="f${k}" data-filter="${k}"><option value="">${"Todos"}</option>${unique(
@@ -28,7 +29,7 @@ export function selectors(rows: Row[], f: Filters) {
           .map((v) => option(v, f[k], k > 4 ? v.replace(".", ",") : v))
           .join("")}</select></label>`,
     )
-    .join("")}${btn("reset", "Limpar filtros", "cycle", "text")}</section>`;
+    .join("")}${btn("reset", "Limpar filtros", "cycle", "text")}</section></details>`;
 }
 const empty = '<p class="empty">Sem medições válidas</p>';
 function chart(rows: Row[], limit?: number) {
@@ -85,7 +86,7 @@ function quality(rows: Row[], n: number) {
 ${["Válidos", "Ausentes", "Inválidos ou duplicados"].map((l, i) => `<div class="between line"><span><i style="background:${["#2664ed", "#f4a12d", "#ccd6e6"][i]}"></i>${l}</span><strong>${[n, missing, rows.length - n - missing][i]}</strong></div>`).join("")}</section>`;
 }
 export function table(rows: Row[], limit?: number) {
-  return `<div class="scroll" tabindex="0" role="region" aria-label="Tabela de medições"><table><thead><tr>${[...labels, "Validação"].map((v) => `<th>${v}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.cells.map((v) => `<td>${esc(v) || "—"}</td>`).join("")}<td>${r.value !== null && limit !== undefined && r.value > limit ? "Acima do limite" : r.status}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<p>Deslize a tabela para consultar todas as colunas.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela de medições"><table><thead><tr>${[...labels, "Validação"].map((v) => `<th>${v}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.cells.map((v) => `<td>${esc(v) || "—"}</td>`).join("")}<td>${r.value !== null && limit !== undefined && r.value > limit ? "Acima do limite" : r.status}</td></tr>`).join("")}</tbody></table></div>`;
 }
 export const help = `<h3>Como ler os indicadores</h3><p>Experimentos são grupos distintos com ao menos uma medição válida. Medições válidas são leituras de desgaste de flanco em milímetros com chave, unidade e condições aceitas. Ausentes são leituras em branco em linhas elegíveis. Os demais descartes incluem duplicidades. A taxa de validade divide linhas válidas pelo total filtrado, sem avaliar a precisão do instrumento.</p><p>A média soma as leituras válidas e divide pela quantidade. Grupos maiores pesam mais. A mediana é o centro dos valores ordenados ou a média do par central. Mínimo e máximo são os extremos observados, sem indicar tolerância.</p><p>Rodada indica ordem, não duração. Interrupções indicam lacunas. Compare grupos com condições semelhantes pelos filtros. Diferenças não demonstram causalidade ou falha. O histograma conta leituras por faixa, inclui o início e só inclui o fim na última faixa.</p>`;
 export function report(
