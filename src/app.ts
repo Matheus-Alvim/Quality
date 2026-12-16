@@ -3,7 +3,7 @@ let specialist=false, view='line'
 import { center, handle, load, invalidate } from "./center.js";
 import { version } from "./version.js";
 import { access, initial, type State } from "./store.js";
-import { issues, editor } from "./issues.js";
+import { issues, editor, advance, example } from "./issues.js";
 import { validate, decimal, type Filters } from "./math.js";
 import { report, help } from "./report.js";
 import { el, btn, esc, modal, dialog, icon, notify } from "./ui.js";
@@ -18,6 +18,7 @@ async function save(next: State, message: string, erase = false) {
     if (!temporary || erase) await access(erase ? null : next);
     state = next;
     dialog().close();
+    dialog().replaceChildren();
     render();
     notify(message);
   } catch {
@@ -78,6 +79,8 @@ function go(i: number) {
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("button")?.dataset.act;
   if (!a) return;
+  if(a==="example")modal("Exemplo fictício",example)
+  if(["why","back","next"].includes(a))advance(a)
   if(a==='context')modal("Entenda os dados",'<p>'+esc(el('.dataset').textContent)+'</p>'+context)
   if(a.startsWith('mode')){
     const open=el<HTMLDetailsElement>('#filters').open
@@ -139,6 +142,7 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target as HTMLFormElement;
   if (form.id === "issue") {
+    if(form.dataset.step!=="3")return advance("next")
     const item = Object.fromEntries(
       [...new FormData(form)].map(([k, v]) => [k, String(v).trim()]),
     );
@@ -186,3 +190,4 @@ for (const breakpoint of [600, 1120]) {
   );
 }
 matchMedia('(max-width:680px)').addEventListener('change',e=>{const d=el<HTMLDetailsElement>('#filters');if(d)d.open=!e.matches})
+dialog().addEventListener("close",()=>{if(!dialog().open)dialog().replaceChildren()})

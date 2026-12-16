@@ -65,12 +65,21 @@ test("análise e filtros", async ({ page }) => {
 });
 test("investigação, confirmação, persistência e exclusão", async ({ page }) => {
   await click(page, "Melhoria contínua");
+  await page.setViewportSize({width:320,height:700});
   await click(page, "Nova ocorrência");
+  await expect(page.locator('[name="why1"]')).toBeHidden()
   await page.locator('#issue [name="problem"]').fill("Variação");
-  await page.locator('[name="why1"]').fill("Hipótese inicial");
-  await page.locator('[name="who"]').fill("Equipe A");
   await page.locator('[name="link"]').selectOption({ index: 1 });
+  await click(page,'Continuar')
+  await page.locator('[name="why1"]').fill("Hipótese inicial");
+  await click(page,'Adicionar porquê')
+  await expect(page.locator('[name="why2"]')).toBeVisible()
+  await click(page,'Continuar')
+  await page.locator('[name="who"]').fill("Equipe A");
+  await click(page,'Continuar')
+  await expect(page.locator('#review')).toContainText('Equipe A')
   await click(page, "Salvar ocorrência");
+  await expect(page.locator("dialog #review")).toHaveCount(0)
   await expect(page.getByText("Variação")).toBeVisible();
   await page.reload();
   await click(page, "Melhoria contínua");
@@ -78,6 +87,12 @@ test("investigação, confirmação, persistência e exclusão", async ({ page }
   await expect(page.locator('[name="why1"]')).toHaveValue("Hipótese inicial");
   await expect(page.locator('[name="link"]')).not.toHaveValue("");
   await page.locator('[name="problem"]').fill("Oscilação");
+  await click(page,'Continuar')
+  await click(page,'Continuar')
+  await expect(page.locator('[name="who"]')).toHaveValue('Equipe A')
+  await page.locator('[name="who"]').fill('Equipe B')
+  await click(page,'Continuar')
+  await expect(page.locator('#review')).toContainText('Equipe B')
   page.once("dialog", (d) => d.dismiss());
   await click(page, "Salvar ocorrência");
   await expect(page.locator("#issue")).toBeVisible();
@@ -253,4 +268,22 @@ if(v==='scatter')await expect(page.locator('#visual circle')).toHaveCount(46)
 }
 await click(page,'Executivo')
 await expect(page.locator('#view')).toHaveValue('line')
+})
+test("exemplo isolado e backup anterior",async({page})=>{
+await click(page,'Melhoria contínua')
+await click(page,'Ver exemplo fictício')
+await expect(page.locator('dialog')).toContainText('Fictício')
+await expect(page.locator('dialog')).toContainText('5W2H')
+await click(page,'Fechar')
+await expect(page.getByText('Nenhuma ocorrência registrada.')).toBeVisible()
+const old={schema:1,base:{demo:false,name:'anterior.csv',rows:[['A','1','0.15','mm','','','']]},issues:[{problem:'Antiga',link:'A',status:'Aberta',why1:'Leitura',why2:'',why3:'',why4:'',why5:'',hypothesis:'',proof:'',what:'Rever',reason:'',where:'',who:'Supervisor',when:'',how:'',cost:''}]}
+await click(page,'Central de dados')
+page.once('dialog',d=>d.accept())
+await page.locator('#json').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(old))})
+await expect(page.locator('.dataset')).toContainText('anterior.csv')
+await click(page,'Melhoria contínua')
+await expect(page.getByText('Antiga')).toBeVisible()
+await expect(page.locator('article')).toHaveCount(1)
+await click(page,'Editar')
+await expect(page.locator('[name=who]')).toHaveValue('Supervisor')
 })

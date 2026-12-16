@@ -625,3 +625,9 @@ summary{cursor:pointer;color:#1c51bc;font-weight:600;padding:11px 0}
 #visual{margin-top:16px}
 #visual>.card{padding:0;border:0;box-shadow:none}
 @media(max-width:680px){.tools{gap:0}.tools .text{padding:4px;font-size:13px}.switch{width:100%}.switch button{flex:1}.brief p{font-size:14px}.brief{padding:12px}.heading h1{font-size:23px}}
+#issue label,#issue .between{margin-top:14px}
+#step{color:#194fc9;background:#ecf2ff;padding:10px;border-radius:10px}
+#review p,dialog p{overflow-wrap:anywhere}
+#issue .between{position:sticky;bottom:0;background:white;padding-block:10px}
+#issue input,#issue select{scroll-margin-block:90px}
+#issue textarea{min-height:92px}

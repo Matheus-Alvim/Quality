@@ -17,3 +17,8 @@ No celular, acesse os módulos pela barra inferior. Abra Filtros para escolher e
 ## Auditoria inicial
 
 Referência preservada em v1.0.0 (66e09de). A suíte de partida passou com 1 teste Python, 13 no Node e 36 no Playwright. A publicação anterior no Pages falhou por falta de ativação. A branch padrão encontrada foi fundacao. O workflow publica o site pela main após aprovação.
+
+## Investigação guiada
+
+Abra Melhoria contínua e consulte o exemplo fictício para ver uma simulação separada. Nada é gravado ao abrir o exemplo. Em Nova ocorrência, descreva o problema e, se útil, selecione uma referência. Continue para registrar os porquês que puder sustentar, diferencie hipóteses de evidências e preencha o plano. Deixe campos em branco se faltarem informações. Volte para ajustar ou revise e salve. Use Editar para atualizar o status. Fechar sem salvar descarta o rascunho. O esquema 1, os sete campos do plano, as cinco respostas e os vínculos da V1.0 foram mantidos. Não há migração de IndexedDB.
+
