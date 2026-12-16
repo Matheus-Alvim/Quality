@@ -1,0 +1,29 @@
+{
+  "name": "quality",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "npm run build && node --test --test-isolation=none tests/*.mjs && playwright test",
+    "build": "node build.mjs",
+    "release": "npm test && node stage.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Matheus-Alvim/Quality.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Matheus-Alvim/Quality/issues"
+  },
+  "homepage": "https://github.com/Matheus-Alvim/Quality#readme",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2"
+  }
+}

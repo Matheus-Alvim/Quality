@@ -1,0 +1,4 @@
+# Regra 001 • Quality First
+Antes de funcionalidades, manter ambiente automatizado com testes unitários, integração, ponta a ponta, responsividade, análise estática, verificação de tipos, fumaça inicial e CI que bloqueia publicação em caso de falha.
+Para cada mudança definir critérios objetivos de aceite, escrever testes específicos e demonstrar a falha antes de implementar quando viável. Implementar, rodar testes específicos e toda a regressão. Investigar falhas, adicionar teste de regressão para cada bug, corrigir e repetir ambos até aprovação integral. Nunca desativar ou enfraquecer testes. Não inventar evidências ou cobertura. Detecção automática não implica autocorreção. Demonstrar o bloqueio de publicação.
+Usar apenas Matheus-Alvim/Quality. Não publicar dados de terceiros, segredos ou arquivos de usuários. Preservar processamento local, atribuição e distinção entre simulação e observação. Documentar mudanças e limitações.
