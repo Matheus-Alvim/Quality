@@ -49,3 +49,7 @@ O responsável com permissão de administração do Pages deve selecionar GitHub
 Uma pessoa por perfil de navegador, sem sincronização, trilha de auditoria ou recuperação remota. Uma ação por ocorrência. Filtros não persistem. Não há garantias de retenção de IndexedDB ou confidencialidade em computadores compartilhados. Antes de atualizar dependências, revise o diff do lockfile, execute npm audit e repita a suíte. Mantenha a versão do esquema e prepare migrações e testes de restauração antes de mudá-la.
 
 Backlog para avaliação futura, sem compromisso de entrega · testes com dispositivos físicos e leitores de tela, paginação para lotes maiores, controle de concorrência entre abas e revisão da autorização de redistribuição dos dados.
+
+### Evidência de bloqueio no GitHub Actions
+
+Na [execução 49831785784](https://github.com/Matheus-Alvim/Quality/actions/runs/49831785784), WebKit atingiu o prazo de interação na primeira navegação em 1440×900. O envio do artefato e o job de publicação foram ignorados por dependência. Para evitar disputar recursos durante a abertura simultânea de três motores, o CI executa os casos em série. Cada tamanho de janela é definido antes de carregar a página e conferido no teste. O limite por ação continua em 4,5 segundos e não há tentativas automáticas extras.

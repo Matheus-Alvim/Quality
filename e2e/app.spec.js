@@ -14,28 +14,35 @@ const fit = async (page) =>
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
-for (const [width, height] of [
+const dimensions = new Map([
   [1440, 900],
   [768, 1024],
   [390, 844],
   [360, 800],
-])
-  test("abertura " + width, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await expect(
-      page.getByText("Quality Intelligence", { exact: true }).first(),
-    ).toBeVisible();
-    await expect(page.locator("body")).toHaveAttribute("data-version", "1.0.0");
-    for (const name of ["Análise de processos", "Visão geral"]) {
-      await click(page, name);
-      await expect(page.locator("svg[role=img]").first()).toBeVisible();
+]);
+for (const [width, height] of dimensions)
+  test.describe("tela " + width, () => {
+    test.use({ viewport: { width, height } });
+    test("abertura " + width, async ({ page }) => {
+      expect(page.viewportSize()).toEqual({ width, height });
+      await expect(
+        page.getByText("Quality Intelligence", { exact: true }).first(),
+      ).toBeVisible();
+      await expect(page.locator("body")).toHaveAttribute(
+        "data-version",
+        "1.0.0",
+      );
+      for (const name of ["Análise de processos", "Visão geral"]) {
+        await click(page, name);
+        await expect(page.locator("svg[role=img]").first()).toBeVisible();
+        await fit(page);
+      }
+      for (const n of ["Melhoria contínua", "Central de dados", "Sobre"]) {
+        await click(page, n);
+        await fit(page);
+      }
       await fit(page);
-    }
-    for (const n of ["Melhoria contínua", "Central de dados", "Sobre"]) {
-      await click(page, n);
-      await fit(page);
-    }
-    await fit(page);
+    });
   });
 const click = (page, name) =>
   page.getByRole("button", { name, exact: true }).first().click();
@@ -201,4 +208,10 @@ test("rótulo compacto, redimensionamento e séries distinguíveis", async ({
   await expect(
     page.locator('.plot path[data-series="1"]').first(),
   ).toHaveAttribute("stroke-dasharray", "9 4");
+});
+test("primeira interação com o painel em tela cheia", async ({ page }) => {
+  await expect(page.locator("body")).toHaveAttribute("data-version", "1.0.0");
+  await click(page, "Análise de processos");
+  await expect(page.locator("h1")).toHaveText("Análise de processos");
+  await expect(page.locator("#limit")).toBeEditable();
 });
