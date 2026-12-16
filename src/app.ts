@@ -1,26 +1,43 @@
 import {version} from './version.js'
-import {demo} from './demo.js'
+import {access,initial,type State} from './store.js'
+import {issues,editor} from './issues.js'
 import {validate,decimal,type Filters} from './math.js'
 import {report,help} from './report.js'
 import {el,btn,esc,modal,dialog,icon,notify} from './ui.js'
 document.body.dataset.version=version
-let base=demo()
+let state=initial(),temporary=false
+let busy=false
+async function save(next:State,message:string,erase=false){
+ if(busy)return
+ busy=true
+ try{
+ if(!temporary||erase)await access(erase?null:next)
+ state=next
+ dialog().close()
+ render()
+ notify(message)
+ }catch{alert('Não foi possível gravar. Verifique o armazenamento do navegador.')}
+ finally{busy=false}
+}
 let f:Filters={},limit:number|undefined
 const names=['Visão geral','Análise de processos','Melhoria contínua','Central de dados','Sobre']
 let page=0
 const about=`<section class="card prose"><h2>Quality Intelligence · ${version}</h2><p>Portfólio de Matheus Alvim em gestão da qualidade, processos, análise de dados e automação. O objetivo é transformar leituras de usinagem em investigações e ações documentadas por regras transparentes.</p><p>Projeto independente de portfólio profissional. Utiliza como estudo de caso dados de pesquisa disponibilizados pelo NASA Prognostics Data Repository. Não possui vínculo, aprovação ou endosso da NASA ou da UC Berkeley.</p><p>A. Agogino e K. Goebel (2007). BEST Lab, UC Berkeley. Milling Data Set. NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA.</p><p>A demonstração é sintética. Consulte DATA_SOURCES.md para obter e converter a base de pesquisa localmente.</p>${help}</section>`
 function render(){
+const {base}=state
 el('#root').innerHTML=`<aside><div class="brand"><span class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="white" d="M2 20l4-9h5l-4 9zm7 0L16 5h5l-7 15zm7 0 4-9h5l-4 9z"/></svg></span><strong>Quality Intelligence</strong></div>
 <nav aria-label="Principal">${names.map((n,i)=>btn('page'+i,n,['grid','chart','cycle','db','info'][i],page===i?'active':'').replace('<button',page===i?'<button aria-current="page"':'<button')).join('')}</nav>
 <div class="foot">${icon('shield')} Processamento local<br>Versão ${version}</div></aside>
 <div class="workspace"><header>${btn('menu','Menu','menu','mobile')}<span class="crumb">Painel de qualidade　 /　 <b>${names[page]}</b></span>${btn('guide','Guia rápido','play')}</header>
 <main><div class="between heading"><h1 tabindex="-1">${names[page]}</h1>${btn('data',esc(base.name)+' <span class="badge">'+(base.demo?'Dados sintéticos':'CSV local')+'</span>','db','dataset')}</div>
-${page<2?report(validate(base.rows),f,page===1,limit):page===4?about:''}</main></div>`
+${page<2?report(validate(base.rows),f,page===1,limit):page===4?about:page===2?issues(state.issues):''}</main></div>`
 }
 function go(i:number){page=i;render();el('h1').focus();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
 const a=(e.target as Element).closest('button')?.dataset.act
 if(!a)return
+if(a==='new'||a.startsWith('edit'))modal(a==='new'?'Nova ocorrência':'Editar ocorrência',editor(state,a==='new'?-1:+a.slice(4)))
+if(a.startsWith('delete')&&confirm('Excluir esta ocorrência e seu plano de ação?'))void save({...state,issues:state.issues.filter((_,i)=>i!==+a.slice(6))},'Ocorrência excluída.')
 if(a.startsWith('page'))go(+a[4])
 if(a==='menu')el('aside').classList.toggle('open')
 if(a==='analyze')go(1)
@@ -37,10 +54,21 @@ if(target.dataset.filter){f[+target.dataset.filter]=target.value;render();el('#'
 })
 document.addEventListener('submit',e=>{
 e.preventDefault()
+const form=e.target as HTMLFormElement
+if(form.id==='issue'){
+const item=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,String(v).trim()]))
+if(!item.problem)return alert('Descreva o problema.')
+const index=Number(form.dataset.index)
+const list=[...state.issues]
+if(index>=0&&!confirm('Salvar as alterações desta ocorrência?'))return
+list[index<0?list.length:index]=item
+void save({...state,issues:list},'Ocorrência salva.')
+}
 if((e.target as Element).id==='boundary'){
 const v=el<HTMLInputElement>('#limit').value.trim()
 if(v&&isNaN(decimal(v)))return notify('Informe um limite numérico não negativo.')
 limit=v?decimal(v):undefined;render()
 }
 })
+try{state=await access()??initial()}catch{temporary=true;notify('Armazenamento indisponível. Sessão temporária.')}
 render()
