@@ -1,3 +1,4 @@
+import {center,handle,load,invalidate} from './center.js'
 import {version} from './version.js'
 import {access,initial,type State} from './store.js'
 import {issues,editor} from './issues.js'
@@ -29,13 +30,24 @@ el('#root').innerHTML=`<aside><div class="brand"><span class="logo"><svg width="
 <nav aria-label="Principal">${names.map((n,i)=>btn('page'+i,n,['grid','chart','cycle','db','info'][i],page===i?'active':'').replace('<button',page===i?'<button aria-current="page"':'<button')).join('')}</nav>
 <div class="foot">${icon('shield')} Processamento local<br>Versão ${version}</div></aside>
 <div class="workspace"><header>${btn('menu','Menu','menu','mobile')}<span class="crumb">Painel de qualidade　 /　 <b>${names[page]}</b></span>${btn('guide','Guia rápido','play')}</header>
-<main><div class="between heading"><h1 tabindex="-1">${names[page]}</h1>${btn('data',esc(base.name)+' <span class="badge">'+(base.demo?'Dados sintéticos':'CSV local')+'</span>','db','dataset')}</div>
-${page<2?report(validate(base.rows),f,page===1,limit):page===4?about:page===2?issues(state.issues):''}</main></div>`
+<main>${temporary?'<strong>Sessão temporária · alterações não serão gravadas</strong>':''}<div class="between heading"><h1 tabindex="-1">${names[page]}</h1>${btn('data',esc(base.name)+' <span class="badge">'+(base.demo?'Dados sintéticos':'CSV local')+'</span>','db','dataset')}</div>
+${page<2?report(validate(base.rows),f,page===1,limit):page===4?about:page===2?issues(state.issues):center(temporary)}</main></div>`
+}
+function replace(next:State,erase=false){
+f={};limit=undefined
+void save(next,erase?'Dados locais apagados.':'Base atualizada.',erase)
+}
+async function session(){
+if(!confirm('Trocar de sessão? Alterações temporárias serão perdidas.'))return
+try{state=temporary?(await access()??initial()):initial();temporary=!temporary;f={};limit=undefined;render()}
+catch{notify('Armazenamento indisponível.')}
 }
 function go(i:number){page=i;render();el('h1').focus();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
 const a=(e.target as Element).closest('button')?.dataset.act
 if(!a)return
+if(a==='session')void session()
+if(page===3)handle(a,state,replace)
 if(a==='new'||a.startsWith('edit'))modal(a==='new'?'Nova ocorrência':'Editar ocorrência',editor(state,a==='new'?-1:+a.slice(4)))
 if(a.startsWith('delete')&&confirm('Excluir esta ocorrência e seu plano de ação?'))void save({...state,issues:state.issues.filter((_,i)=>i!==+a.slice(6))},'Ocorrência excluída.')
 if(a.startsWith('page'))go(+a[4])
@@ -50,6 +62,8 @@ if(a==='guide')modal('Guia rápido',`<h3>1. Acompanhe o desgaste</h3><p>O uso de
 })
 document.addEventListener('change',e=>{
 const target=e.target as HTMLSelectElement
+if(target.id==='csv'||target.id==='json')void load(e.target as HTMLInputElement,replace)
+if(target.id.startsWith('map'))invalidate()
 if(target.dataset.filter){f[+target.dataset.filter]=target.value;render();el('#'+target.id).focus()}
 })
 document.addEventListener('submit',e=>{
