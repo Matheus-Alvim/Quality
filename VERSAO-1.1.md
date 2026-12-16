@@ -36,3 +36,19 @@ Em e2e/visual.spec.js o teste confere a geometria do painel, compara a captura C
 
 A sonda de abertura local usa performance.now após o primeiro indicador visível e Resource Timing para a soma dos corpos e transferência estimada com cabeçalhos. Não é um benchmark de rede pública. Os testes cobrem janelas de navegador em Linux, sem aparelhos físicos ou teclado virtual real. A verificação de privacidade é limitada aos fluxos automatizados e ao código distribuído. Não garante proteção contra extensões ou outros usuários do dispositivo. Não há prompts generativos em produção.
 
+
+### Medições da versão candidata
+
+Na execução local em série com Linux e Node 24, npm run release aprovou 1 teste Python, 22 testes Node e 63 casos Playwright, sem falhas ou casos ignorados. A aplicação completa tem 69.561 bytes (HTML, CSS e JS). O portátil pesa 64.424 bytes, em separado. Pesos de modelo, runtime de IA e pacote opcional somam zero bytes distribuídos. A abertura local sem compressão carregou 69.561 bytes de corpos e 73.761 de transferência estimada. Tempo observado até conferir o primeiro indicador, uma amostra por cenário em milissegundos
+
+| Motor | 390 × 844 | 1440 × 900 |
+|---|---:|---:|
+| Chromium | 104 | 103 |
+| Firefox | 222 | 194 |
+| WebKit | 198 | 153 |
+
+A matriz inclui navegação em 320, 360, 390, 412, 768 e 1440 pixels de largura. Os fluxos móveis exercitam a investigação em 320, a importação e recuperação em 360 e os resumos em 390. Os fluxos da V1.0 foram mantidos e os passos de interação atualizados para a jornada guiada e filtros recolhíveis. A suíte inclui três testes do contrato experimental sem modelo. Em verificação separada, o HTML portátil reconheceu o CSV local da pesquisa com 146 leituras válidas nos três motores.
+
+### Manutenção
+
+Para publicação, use a main com GitHub Pages habilitado no modo GitHub Actions. A tag v1.1.0 cria a distribuição portátil depois da regressão. A anterior permanece em v1.0.0. Com o mesmo esquema de dados, faça backup antes de atualizar e restaure a cópia se a origem ou o navegador mudar. A navegação móvel não substitui uma validação real de ergonomia em aparelhos físicos. Backlog adicional · leitores de tela, teclados virtuais, testes físicos em orientação paisagem e revisão futura de runtime de IA.
