@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "npm run build && node --test --test-isolation=none tests/*.mjs && playwright test",
+    "test": "npm run build && python3 -m unittest discover tools && node --test --test-isolation=none tests/*.mjs && playwright test",
     "build": "node build.mjs",
     "release": "npm test && node stage.mjs"
   },
