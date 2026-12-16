@@ -1,0 +1,1 @@
+O código deste portfólio é disponibilizado para consulta, sem concessão de licença geral de reutilização ou redistribuição. Os direitos permanecem com seus respectivos titulares. Dependências mantêm suas próprias licenças. As condições dos dados de terceiros estão em DATA_SOURCES.md.

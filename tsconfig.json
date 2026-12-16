@@ -1,1 +1,14 @@
-{"compilerOptions":{"strict":true,"target":"ES2022","module":"NodeNext","outDir":"dist","rootDir":"src","noUnusedLocals":true,"noUnusedParameters":true,"noEmitOnError":true,"types":[]},"include":["src"]}
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "outDir": "dist",
+    "rootDir": "src",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmitOnError": true,
+    "types": []
+  },
+  "include": ["src"]
+}
