@@ -631,3 +631,8 @@ summary{cursor:pointer;color:#1c51bc;font-weight:600;padding:11px 0}
 #issue .between{position:sticky;bottom:0;background:white;padding-block:10px}
 #issue input,#issue select{scroll-margin-block:90px}
 #issue textarea{min-height:92px}
+.intelligence{border-color:#c9daf9}
+#insights{padding-block:8px;outline-offset:2px}
+#insights p{font-size:15px;line-height:1.65}
+.disclaimer{font-size:12px;margin-top:12px}
+#manual textarea{height:150px}

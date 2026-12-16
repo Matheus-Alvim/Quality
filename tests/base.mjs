@@ -16,6 +16,7 @@ test("artefato público restrito ao aplicativo", () => {
     "csv.js",
     "demo.js",
     "index.html",
+    "insights.js",
     "issues.js",
     "math.js",
     "report.js",

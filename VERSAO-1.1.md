@@ -22,3 +22,9 @@ Referência preservada em v1.0.0 (66e09de). A suíte de partida passou com 1 tes
 
 Abra Melhoria contínua e consulte o exemplo fictício para ver uma simulação separada. Nada é gravado ao abrir o exemplo. Em Nova ocorrência, descreva o problema e, se útil, selecione uma referência. Continue para registrar os porquês que puder sustentar, diferencie hipóteses de evidências e preencha o plano. Deixe campos em branco se faltarem informações. Volte para ajustar ou revise e salve. Use Editar para atualizar o status. Fechar sem salvar descarta o rascunho. O esquema 1, os sete campos do plano, as cinco respostas e os vínculos da V1.0 foram mantidos. Não há migração de IndexedDB.
 
+## Quality Insights Core
+
+O botão Gerar resumo inteligente usa regras locais. A página e a cópia identificam a origem computacional. Alterar filtros, aplicar ou remover limite, substituir a base ou navegar invalida o resumo. Alternar apresentação o conserva. Se a cópia automática estiver indisponível, selecione o texto exibido.
+
+Os números vêm de stats e das classificações do motor da V1.0. O denominador de ausências é o total filtrado. O de ultrapassagens é o número de leituras válidas. Os extremos das médias por grupo só aparecem quando distintos na precisão exibida. Como exemplo de sequência, o motor percorre grupos por média crescente e destaca o primeiro com três últimas leituras válidas em rodadas consecutivas, condições registradas iguais e valores estritamente crescentes ou decrescentes. Esse sinal descritivo não é previsão ou teste de significância. A concentração de ocorrências considera maioria absoluta por status, com no mínimo duas ocorrências, no conjunto local de todas as bases. Para as sugestões têm prioridade ausência de dados, ultrapassagens, exclusões e, por fim, comparação das condições.
+
